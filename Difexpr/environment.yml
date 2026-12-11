@@ -1,0 +1,9 @@
+name: spatial-edger
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.4.3
+  - bioconductor-edger=4.4.0
+  - bioconductor-limma=3.62.1
+  - r-statmod=1.5.2
