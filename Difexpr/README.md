@@ -2,8 +2,8 @@
 
 `edgeR.R` tests whether the shape of the expression profile across layers differs
 between two age groups, after adjusting for each donor's baseline expression.
-It is a standalone analysis step. The exploratory Python notebooks have not yet
-been rerun against its corrected outputs.
+It can run independently or via the [Python workflow](../README.md).
+The end-to-end demonstration uses synthetic groups.
 
 ## Model and interpretation
 
@@ -81,20 +81,11 @@ combine them with this script.
 
 ### Raw counts versus exploratory expression
 
-The existing `Data_exploration.ipynb` uses `.X.mean(axis=0)` to create its expression
-profiles, then normalizes/log-transforms them for exploration. **Those matrices
-must not be passed directly to this edgeR script.** Create the DE input separately
-from the raw spot-count matrix, before normalization or centering, using sums for
-each section/layer. With a raw-count AnnData object and a boolean spot mask:
-
-```python
-summed_counts = np.asarray(raw_counts_adata[spot_mask].X.sum(axis=0)).ravel()
-```
-
-Confirm that `.X` actually contains raw counts, or select the documented raw-count
-layer first. Merely switching `mean` to `sum` on normalized data is not sufficient.
-The script rejects negative, nonfinite and fractional entries, but integer-valued
-input alone cannot prove that counts are raw. No rounding of means is appropriate.
+The [Python loader](../spatial/inputs.py) uses the adult `counts` assay and
+aggregates raw spot counts from the explicitly chosen local assay by section
+and layer. The resulting `expr.csv` is the input here. Do not use averaged,
+centred, log-transformed or rounded profiles. Confirm assay provenance before
+running. Integer checks alone cannot establish that the input is raw.
 
 ## Installation and run
 
@@ -137,7 +128,7 @@ can change the gene list; rerun downstream analyses before reporting new results
 | File | Contents |
 | --- | --- |
 | `edgeR_age_sampleid.csv` | All tested genes, explicit `gene` column, QL statistics, raw p-values and BH FDR |
-| `sig_edger.csv` | Subset with FDR < 0.05, readable by the notebooks' `edge_r.gene` lookup |
+| `sig_edger.csv` | Genes with FDR < 0.05 used for downstream two-group clustering |
 | `gene_filter.csv` | Input genes and whether they passed filtering |
 | `design_matrix.csv` | Exact fitted design, including the three tested interaction columns |
 | `samples_used.csv` | Pooled donor/layer metadata and effective-library-size components |
@@ -146,9 +137,8 @@ can change the gene list; rerun downstream analyses before reporting new results
 | `diagnostics.pdf` | MDS, biological coefficient of variation and QL dispersion plots |
 | `analysis_info.txt` | Test definition, group reference, assumptions, counts and R session/package versions |
 
-Downstream notebooks still need their data paths set to these outputs. Do not
-reuse old significant-gene lists, cluster assignments or enrichment results with
-new results without rerunning the corresponding steps.
+The two-group workflow runs clustering against the new results in the same
+output folder. See the [clustering guide](../Clustering/README.md).
 
 ## Validation
 
